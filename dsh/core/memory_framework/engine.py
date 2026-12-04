@@ -1674,14 +1674,14 @@ class Engine:
             }
         if op == "source.revoke":
             src = self._row(db, "sources", p["id"])
+            if src["status"] == "revoked":
+                return src
             require(
                 src["revision"] == p["expected_revision"],
                 "来源版本冲突",
                 "revision_conflict",
                 409,
             )
-            if src["status"] == "revoked":
-                return src
             db.execute(
                 "INSERT INTO source_history VALUES(?,?,?)",
                 (src["id"], src["revision"], dump(src)),
